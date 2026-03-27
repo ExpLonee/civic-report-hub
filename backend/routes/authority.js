@@ -1,7 +1,7 @@
-const express = require('express');
-const db = require('../db');
-const auth = require('../middleware/auth');
-const role = require('../middleware/role');
+import express from 'express';
+import db from '../db.js';
+import auth from '../middleware/auth.js';
+import role from '../middleware/role.js';
 
 const router = express.Router();
 
@@ -60,4 +60,4 @@ router.patch('/reports/:id/assign', (req, res) => {
     }
 });
 
-module.exports = router;
+export default router;

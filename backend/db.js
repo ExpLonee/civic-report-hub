@@ -1,8 +1,12 @@
-const Database = require('better-sqlite3');
-const bcrypt = require('bcryptjs');
-const path = require('path');
+import Database from 'better-sqlite3';
+import bcrypt from 'bcryptjs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const dbLocalPath = path.join(__dirname, 'reports.db');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const dbLocalPath = process.env.NODE_ENV === 'test' ? ':memory:' : path.join(__dirname, 'reports.db');
 const db = new Database(dbLocalPath);
 
 // Create tables
@@ -45,4 +49,4 @@ if (!adminCheck) {
     `).run('Super Admin', 'admin@civic.gov', defaultPassword, 'superadmin');
 }
 
-module.exports = db;
+export default db;

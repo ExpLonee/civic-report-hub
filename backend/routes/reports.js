@@ -1,37 +1,23 @@
-const express = require('express');
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-const db = require('../db');
-const auth = require('../middleware/auth');
-const { classifyReport } = require('../services/classifier');
+import express from 'express';
+import fileUpload from 'express-fileupload';
+import path from 'path';
+import fs from 'fs';
+import db from '../db.js';
+import auth from '../middleware/auth.js';
+import { classifyReport } from '../services/classifier.js';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const dir = path.join(__dirname, '..', 'uploads');
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir);
-        cb(null, dir);
-    },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
-});
-
-const upload = multer({ 
-    storage,
+router.use(fileUpload({
     limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
-    fileFilter: (req, file, cb) => {
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-        if (!allowedTypes.includes(file.mimetype)) {
-            return cb(new Error('Only images (JPEG, PNG, WEBP) are allowed'));
-        }
-        cb(null, true);
-    }
-});
+    abortOnLimit: true
+}));
 
-router.post('/', auth, upload.single('image'), async (req, res) => {
+router.post('/', auth, async (req, res) => {
     try {
         const { title, description, location_text } = req.body;
         if (!title || !description || !location_text) {
@@ -45,11 +31,23 @@ router.post('/', auth, upload.single('image'), async (req, res) => {
         let base64Image = null;
         let mimeType = null;
 
-        if (req.file) {
-            imageUrl = `/uploads/${req.file.filename}`;
-            const fileData = fs.readFileSync(req.file.path);
-            base64Image = fileData.toString('base64');
-            mimeType = req.file.mimetype;
+        if (req.files && req.files.image) {
+            const file = req.files.image;
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.mimetype)) {
+                return res.status(400).json({ error: 'Only images (JPEG, PNG, WEBP) are allowed' });
+            }
+
+            const dir = path.join(__dirname, '..', 'uploads');
+            if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+
+            const filename = Date.now() + path.extname(file.name);
+            const uploadPath = path.join(dir, filename);
+            await file.mv(uploadPath);
+
+            imageUrl = `/uploads/${filename}`;
+            base64Image = file.data.toString('base64');
+            mimeType = file.mimetype;
         }
 
         const classification = await classifyReport(title, description, location_text, base64Image, mimeType);
@@ -99,4 +97,4 @@ router.get('/:id', auth, (req, res) => {
     }
 });
 
-module.exports = router;
+export default router;

@@ -1,4 +1,4 @@
-module.exports = (requiredRole) => {
+export default (requiredRole) => {
     return (req, res, next) => {
         if (!req.user || req.user.role !== requiredRole) {
             return res.status(403).json({ error: "Forbidden: You don't have the required role" });

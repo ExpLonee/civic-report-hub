@@ -1,8 +1,8 @@
-const express = require('express');
-const bcrypt = require('bcryptjs');
-const db = require('../db');
-const auth = require('../middleware/auth');
-const role = require('../middleware/role');
+import express from 'express';
+import bcrypt from 'bcryptjs';
+import db from '../db.js';
+import auth from '../middleware/auth.js';
+import role from '../middleware/role.js';
 
 const router = express.Router();
 
@@ -78,4 +78,4 @@ router.patch('/reports/:id/category', (req, res) => {
     }
 });
 
-module.exports = router;
+export default router;

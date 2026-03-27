@@ -1,4 +1,4 @@
-const { Anthropic } = require('@anthropic-ai/sdk');
+import { Anthropic } from '@anthropic-ai/sdk';
 
 async function classifyReport(title, description, location_text, imageBase64 = null, imageMimeType = null) {
     if (!process.env.ANTHROPIC_API_KEY) {
@@ -74,6 +74,6 @@ Return ONLY a JSON object in this exact format:
     }
 }
 
-module.exports = {
+export {
     classifyReport
 };
